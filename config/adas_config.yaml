@@ -1,0 +1,58 @@
+# ==============================================================================
+# CARLA 0.9.16 Full Autonomous Navigation (A*) & ADAS Pipeline Configuration
+# ==============================================================================
+
+carla:
+  host: "127.0.0.1"
+  port: 2000
+  timeout: 20.0
+  town: "Town10HD_Opt"
+  sync_mode: true
+  fixed_delta_seconds: 0.05           # 20 Hz deterministic synchronous physics
+  ego_vehicle_bp: "vehicle.tesla.model3"
+
+navigation:
+  # Available presets: downtown_double_right | downtown_double_left | harbor_avenue_left | central_right_turn
+  route_preset: "downtown_double_right"
+  start_spawn_idx: 34                 # Downtown Boulevard Start
+  goal_spawn_idx: 60                  # Urban Harbor Avenue Goal (~211.5m, 2x 90-deg turns + junction)
+  goal_tolerance_m: 3.5               # Stop tolerance at Goal Beacon (m)
+  min_turn_speed_kmh: 17.5            # Safe speed ceiling inside 90-deg intersections (km/h)
+  max_lat_accel_mps2: 2.35            # Comfortable lateral acceleration limit for curve profiling (m/s^2)
+  spawn_lead_vehicle: true            # Spawn slower Audi e-tron ahead to showcase ACC + Depth Fusion
+  num_background_vehicles: 10         # Live TrafficManager urban traffic vehicles
+  max_red_light_wait_s: 4.5           # Keep demo recordings punchy after stopping cleanly at Red Light
+
+sensors:
+  camera_width: 1280
+  camera_height: 720
+  camera_fov: 90.0
+  camera_location: [1.5, 0.0, 1.75]   # Co-located Front RGB + 24-bit Depth Cameras [x, y, z] (m)
+  enable_chase_pip: true              # Live 3rd-person exterior chase camera PiP on HUD
+
+adas_planner:
+  target_cruise_speed_kmh: 42.0       # Urban downtown cruising speed (km/h)
+  acc_follow_distance_m: 36.0         # Distance to engage Adaptive Cruise Control (m)
+  min_safe_distance_m: 8.5            # Minimum bumper-to-bumper standstill buffer (m)
+  time_headway_s: 1.55                # Dynamic velocity-proportional time gap (seconds)
+  critical_ttc_s: 2.0                 # Time-To-Collision threshold for AEB (seconds)
+  aeb_trigger_distance_m: 10.0        # Immediate emergency brake distance (m)
+  traffic_light_stop_dist_m: 30.0     # Distance to begin smooth deceleration for Red/Yellow stop line
+
+controllers:
+  longitudinal_pid:
+    kp: 0.92
+    ki: 0.14
+    kd: 0.16
+    integral_limit: 5.0
+    max_throttle: 0.80
+    max_brake: 1.0
+
+  lateral_stanley:
+    k_cte: 1.25                       # Front-axle cross-track error gain
+    k_soft: 1.8                       # Low-speed softening constant (m/s)
+    max_steer: 0.80                   # Max normalized steering command [-1, 1]
+    steer_rate_limit: 0.14            # Max normalized steering delta per 50ms tick
+    wheelbase_m: 2.875                # Tesla Model 3 wheelbase (m)
+    max_wheel_angle_deg: 70.0         # CARLA Tesla Model 3 front wheel max steer lock (deg)
+    pure_pursuit_weight: 0.58         # Blend weight between Pure-Pursuit lookahead & Front-Axle Stanley

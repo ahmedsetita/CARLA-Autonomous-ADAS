@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# Exclude large demo videos from Git (keep locally for LinkedIn / Releases)
+media/*.mp4
